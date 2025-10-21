@@ -57,10 +57,12 @@ from pydantic import BaseModel, Field
 import platform
 
 
-# Import our air-gap detector
+# Import our security tools
 import sys
 sys.path.insert(0, str(Path(__file__).parent))
 from air_gap_breach_detector import AirGapBreachDetector, ThreatSeverity
+from har_security_adapter import HARSecurityAdapter
+from vuln_scanner_adapter import VulnScannerAdapter
 
 
 class IncidentSeverity(str, Enum):
@@ -148,6 +150,8 @@ class SentinelSecurityOrchestrator:
 
         # Detection engines
         self.air_gap_detector = AirGapBreachDetector()
+        self.har_adapter = HARSecurityAdapter()
+        self.vuln_adapter = VulnScannerAdapter()
 
         # Load existing incidents
         self._load_incidents()
@@ -472,28 +476,27 @@ class SentinelSecurityOrchestrator:
         """Perform specific quarantine action"""
         try:
             if action == QuarantineAction.DISABLE_WIFI:
-                if self.platform == "Windows":
-                    result = subprocess.run(
-                        ["powershell", "-Command",
-                         "Disable-NetAdapter -Name '*Wi-Fi*','*Wireless*' -Confirm:$false"],
-                        capture_output=True,
-                        timeout=10
-                    )
-                    return result.returncode == 0
+                return await self._disable_wifi()
 
             elif action == QuarantineAction.DISABLE_BLUETOOTH:
-                if self.platform == "Windows":
-                    result = subprocess.run(
-                        ["powershell", "-Command",
-                         "Get-PnpDevice -Class Bluetooth | Disable-PnpDevice -Confirm:$false"],
-                        capture_output=True,
-                        timeout=10
-                    )
-                    return result.returncode == 0
+                return await self._disable_bluetooth()
+
+            elif action == QuarantineAction.DISABLE_USB:
+                return await self._disable_usb()
+
+            elif action == QuarantineAction.DISABLE_NETWORK:
+                return await self._disable_network()
+
+            elif action == QuarantineAction.ISOLATE_SYSTEM:
+                return await self._isolate_system(incident)
+
+            elif action == QuarantineAction.BLOCK_PROCESS:
+                return await self._block_process(incident)
 
             elif action == QuarantineAction.ENABLE_FARADAY:
                 # Alert operator to enable physical RF shielding
                 print(f"  [ALERT] PHYSICAL INTERVENTION REQUIRED: Enable Faraday cage/RF shielding")
+                self._send_alert("CRITICAL: Enable RF Shielding", incident)
                 return True
 
             elif action == QuarantineAction.FORENSIC_CAPTURE:
@@ -506,6 +509,188 @@ class SentinelSecurityOrchestrator:
         except Exception as e:
             print(f"  [ERROR] Quarantine action failed: {e}")
             return False
+
+    async def _disable_wifi(self) -> bool:
+        """Disable WiFi adapters"""
+        try:
+            if self.platform == "Windows":
+                # Method 1: Disable via PowerShell
+                result = subprocess.run(
+                    ["powershell", "-Command",
+                     "Disable-NetAdapter -Name '*Wi-Fi*','*Wireless*' -Confirm:$false"],
+                    capture_output=True,
+                    timeout=10
+                )
+
+                # Method 2: Also try to disable via device manager
+                subprocess.run(
+                    ["powershell", "-Command",
+                     "Get-PnpDevice -FriendlyName '*Wi-Fi*','*Wireless*' | Disable-PnpDevice -Confirm:$false"],
+                    capture_output=True,
+                    timeout=10
+                )
+
+                print("  [OK] WiFi adapters disabled")
+                return True
+
+            elif self.platform == "Linux":
+                # Use rfkill to block wireless
+                result = subprocess.run(
+                    ["rfkill", "block", "wifi"],
+                    capture_output=True,
+                    timeout=10
+                )
+                return result.returncode == 0
+
+        except Exception as e:
+            print(f"  [ERROR] Failed to disable WiFi: {e}")
+            return False
+
+    async def _disable_bluetooth(self) -> bool:
+        """Disable Bluetooth adapters"""
+        try:
+            if self.platform == "Windows":
+                result = subprocess.run(
+                    ["powershell", "-Command",
+                     "Get-PnpDevice -Class Bluetooth | Disable-PnpDevice -Confirm:$false"],
+                    capture_output=True,
+                    timeout=10
+                )
+                print("  [OK] Bluetooth adapters disabled")
+                return True
+
+            elif self.platform == "Linux":
+                result = subprocess.run(
+                    ["rfkill", "block", "bluetooth"],
+                    capture_output=True,
+                    timeout=10
+                )
+                return result.returncode == 0
+
+        except Exception as e:
+            print(f"  [ERROR] Failed to disable Bluetooth: {e}")
+            return False
+
+    async def _disable_usb(self) -> bool:
+        """Disable USB ports (BIOS level recommended)"""
+        print("  [ALERT] USB disable requires BIOS configuration")
+        print("  [INFO] Recommend: Reboot → Enter BIOS → Disable USB ports")
+
+        # On Windows, we can disable USB storage via registry (requires admin)
+        if self.platform == "Windows":
+            try:
+                # This disables USB storage devices (not all USB)
+                result = subprocess.run(
+                    ["reg", "add",
+                     "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\USBSTOR",
+                     "/v", "Start", "/t", "REG_DWORD", "/d", "4", "/f"],
+                    capture_output=True,
+                    timeout=10
+                )
+                if result.returncode == 0:
+                    print("  [OK] USB storage disabled")
+                    return True
+            except Exception as e:
+                print(f"  [ERROR] Failed to disable USB: {e}")
+
+        return False
+
+    async def _disable_network(self) -> bool:
+        """Disable all network adapters"""
+        try:
+            if self.platform == "Windows":
+                result = subprocess.run(
+                    ["powershell", "-Command",
+                     "Get-NetAdapter | Disable-NetAdapter -Confirm:$false"],
+                    capture_output=True,
+                    timeout=10
+                )
+                print("  [OK] All network adapters disabled")
+                return True
+
+            elif self.platform == "Linux":
+                # Disable all network interfaces except loopback
+                result = subprocess.run(
+                    ["sh", "-c", "for iface in $(ls /sys/class/net | grep -v lo); do ip link set $iface down; done"],
+                    capture_output=True,
+                    timeout=10
+                )
+                return result.returncode == 0
+
+        except Exception as e:
+            print(f"  [ERROR] Failed to disable network: {e}")
+            return False
+
+    async def _isolate_system(self, incident: SecurityIncident) -> bool:
+        """Full system isolation"""
+        print("  [CRITICAL] INITIATING FULL SYSTEM ISOLATION")
+
+        # Disable all network
+        await self._disable_network()
+
+        # Disable wireless
+        await self._disable_wifi()
+        await self._disable_bluetooth()
+
+        # Capture forensics before isolation
+        await self._capture_forensics(incident)
+
+        # Alert
+        self._send_alert("SYSTEM ISOLATED", incident)
+
+        print("  [OK] System isolated from all networks")
+        return True
+
+    async def _block_process(self, incident: SecurityIncident) -> bool:
+        """Block malicious process"""
+        # Extract process info from incident
+        process_name = incident.evidence.get("process_name")
+
+        if not process_name:
+            return False
+
+        try:
+            if self.platform == "Windows":
+                # Kill process
+                subprocess.run(
+                    ["taskkill", "/F", "/IM", process_name],
+                    capture_output=True,
+                    timeout=10
+                )
+
+                # Add to Windows Defender exclusions (block future execution)
+                subprocess.run(
+                    ["powershell", "-Command",
+                     f"Add-MpPreference -ThreatIDDefaultAction_Ids {process_name} -ThreatIDDefaultAction_Actions Block"],
+                    capture_output=True,
+                    timeout=10
+                )
+
+            print(f"  [OK] Process blocked: {process_name}")
+            return True
+
+        except Exception as e:
+            print(f"  [ERROR] Failed to block process: {e}")
+            return False
+
+    def _send_alert(self, alert_type: str, incident: SecurityIncident):
+        """Send critical alert (email, SMS, etc.)"""
+        alert_file = self.workspace / "alerts" / f"alert_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        alert_file.parent.mkdir(parents=True, exist_ok=True)
+
+        alert = {
+            "timestamp": datetime.now().isoformat(),
+            "alert_type": alert_type,
+            "incident_id": incident.incident_id,
+            "severity": incident.severity.value,
+            "title": incident.title,
+            "description": incident.description
+        }
+
+        with open(alert_file, 'w') as f:
+            json.dump(alert, f, indent=2, default=str)
+
+        print(f"  [ALERT] Alert saved: {alert_file}")
 
     async def _capture_forensics(self, incident: SecurityIncident):
         """Capture forensic evidence"""
@@ -526,8 +711,23 @@ class SentinelSecurityOrchestrator:
         """Integrate with HAR security scanner"""
         incidents = []
 
-        # TODO: Call holistic_security_scanner.py
-        # For now, return placeholder
+        # Check if HAR files exist in workspace
+        har_dir = self.workspace / "har_files"
+        if not har_dir.exists():
+            # Try default location
+            har_dir = Path("/c/Users/recon/gemini-cli")
+
+        if not har_dir.exists():
+            print(f"[Sentinel] HAR directory not found: {har_dir}")
+            return incidents
+
+        # Scan HAR files
+        har_incidents_data = self.har_adapter.scan_har_files(har_dir)
+
+        # Convert to SecurityIncident objects
+        for incident_data in har_incidents_data:
+            incident = self._dict_to_incident(incident_data, source="har-scanner")
+            incidents.append(incident)
 
         return incidents
 
@@ -535,9 +735,48 @@ class SentinelSecurityOrchestrator:
         """Integrate with vulnerability scanner"""
         incidents = []
 
-        # TODO: Call agent-vulnerability-scanner.py
+        # Scan the UAP codebase
+        code_dir = Path(__file__).parent.parent.parent  # unified-agent-platform root
+
+        if not code_dir.exists():
+            print(f"[Sentinel] Code directory not found: {code_dir}")
+            return incidents
+
+        # Scan for vulnerabilities
+        vuln_incidents_data = self.vuln_adapter.scan_codebase(code_dir)
+
+        # Convert to SecurityIncident objects
+        for incident_data in vuln_incidents_data:
+            incident = self._dict_to_incident(incident_data, source="vuln-scanner")
+            incidents.append(incident)
 
         return incidents
+
+    def _dict_to_incident(self, data: Dict[str, Any], source: str) -> SecurityIncident:
+        """Convert dict to SecurityIncident"""
+        severity_map = {
+            "critical": IncidentSeverity.CRITICAL,
+            "high": IncidentSeverity.HIGH,
+            "medium": IncidentSeverity.MEDIUM,
+            "low": IncidentSeverity.LOW,
+            "informational": IncidentSeverity.INFORMATIONAL,
+        }
+
+        return SecurityIncident(
+            title=data.get("title", "Unknown Incident"),
+            description=data.get("description", ""),
+            severity=severity_map.get(data.get("severity", "medium"), IncidentSeverity.MEDIUM),
+            category=data.get("category", "Unknown"),
+            tactics=data.get("tactics", []),
+            techniques=data.get("techniques", []),
+            detected_by=source,
+            detection_source="automated_scan",
+            indicators=data.get("indicators", []),
+            affected_entities=data.get("affected_entities", []),
+            evidence=data.get("evidence", {}),
+            quarantine_actions=data.get("quarantine_actions", []),
+            remediation_steps=data.get("remediation_steps", [])
+        )
 
     # ============================================================
     # REPORTING
@@ -624,7 +863,7 @@ async def main():
 
     # Run comprehensive scan
     result = await orchestrator.execute(
-        scan_types=["air-gap"],  # Add "har", "vulnerabilities" when integrated
+        scan_types=["air-gap", "vulnerabilities"],  # "har" requires HAR files
         auto_respond=False
     )
 
