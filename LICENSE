@@ -1,0 +1,46 @@
+MIT License
+
+Copyright (c) 2025 Unified Agent Platform Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+IMPORTANT SECURITY NOTICE:
+
+This software is designed for authorized security testing and research purposes
+only. Users are solely responsible for ensuring their use of this platform
+complies with all applicable laws and regulations.
+
+UNAUTHORIZED USE, including but not limited to:
+- Testing systems without explicit written permission
+- Accessing systems or networks without authorization
+- Malicious activities of any kind
+- Violation of computer fraud and abuse laws
+
+is strictly PROHIBITED and may result in civil and/or criminal liability.
+
+By using this software, you agree to:
+1. Obtain proper authorization before testing any systems
+2. Use the software only in controlled, authorized environments
+3. Comply with all applicable laws and regulations
+4. Accept full responsibility for your actions
+
+THE AUTHORS AND CONTRIBUTORS DISCLAIM ALL LIABILITY FOR ANY UNAUTHORIZED,
+ILLEGAL, OR MALICIOUS USE OF THIS SOFTWARE.

@@ -1,0 +1,570 @@
+# Unified Agent Platform - .gitignore
+
+# ==========================================
+# Python
+# ==========================================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+test-results/
+test_results/
+
+# Translations
+*.mo
+*.pot
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask
+instance/
+.webassets-cache
+
+# Scrapy
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# PEP 582
+__pypackages__/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath
+*.sage.py
+
+# Environments
+.env
+.env.local
+.env.*.local
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder
+.spyderproject
+.spyproject
+
+# Rope
+.ropeproject
+
+# mkdocs
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre
+.pyre/
+
+# ==========================================
+# Node.js / JavaScript
+# ==========================================
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# parcel-bundler cache
+.cache
+.parcel-cache
+
+# Next.js
+.next/
+out/
+
+# Nuxt.js
+.nuxt
+dist
+
+# Gatsby
+.cache/
+public
+
+# vuepress
+.vuepress/dist
+
+# Serverless
+.serverless/
+
+# FuseBox
+.fusebox/
+
+# DynamoDB Local
+.dynamodb/
+
+# TernJS
+.tern-port
+
+# Stores VSCode versions used for testing VSCode extensions
+.vscode-test
+
+# ==========================================
+# Security & Secrets
+# ==========================================
+# Environment files
+.env
+.env.*
+!.env.example
+*.env
+
+# Credentials
+credentials.json
+credentials.yaml
+credentials.yml
+*_credentials.json
+*-credentials.json
+service-account.json
+client_secret*.json
+
+# API Keys
+apikeys.json
+apikeys.yaml
+api_keys.json
+api-keys.json
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+
+# AWS
+.aws/
+aws-credentials
+
+# Google Cloud
+gcloud/
+.gcloud/
+google-credentials.json
+
+# Azure
+.azure/
+
+# SSH Keys
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+*.ppk
+
+# Secrets
+secrets/
+secrets.json
+secrets.yaml
+secrets.yml
+.secrets
+
+# ==========================================
+# Security Scan Artifacts (IMPORTANT!)
+# ==========================================
+# Air gap scan results
+air_gap_scan_*.json
+airgap_scan_*.json
+air-gap-scan-*.json
+
+# Security scan reports
+security_scan_*.json
+security-scan-*.json
+vuln_scan_*.json
+vulnerability_scan_*.json
+
+# Malware workspace
+malware_workspace/
+malware_reports/
+quarantine/
+*_quarantine/
+
+# Sentinel workspace
+sentinel_workspace/
+sentinel_reports/
+incidents.json
+*_incidents.json
+
+# YARA scan results
+yara_scan_*.json
+yara-scan-*.json
+
+# Penetration test results
+pentest_results/
+pentest-results/
+pen_test_results/
+
+# CTF solutions (may contain flags)
+ctf_solutions/
+ctf-solutions/
+ctf_flags/
+*_solutions.txt
+
+# ==========================================
+# IDEs and Editors
+# ==========================================
+# VSCode
+.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# PyCharm
+.idea/
+
+# Eclipse
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# NetBeans
+nbproject/private/
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ==========================================
+# Operating System
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ==========================================
+# Databases
+# ==========================================
+*.sqlite
+*.sqlite3
+*.db
+*.db3
+*.sql
+*.dump
+*.csv
+*.dat
+*.data
+
+# PostgreSQL
+*.pgsql
+pgsql_tmp/
+
+# Redis
+dump.rdb
+*.rdb
+appendonly.aof
+
+# MongoDB
+*.bson
+
+# ==========================================
+# Docker & Kubernetes
+# ==========================================
+# Docker
+.dockerignore
+docker-compose.override.yml
+docker-compose.*.yml
+!docker-compose.yml
+
+# Kubernetes
+*.kubeconfig
+kubeconfig
+.kube/
+
+# ==========================================
+# Cloud & Infrastructure
+# ==========================================
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Ansible
+*.retry
+.ansible/
+
+# Vagrant
+.vagrant/
+
+# ==========================================
+# Logs & Monitoring
+# ==========================================
+# General logs
+*.log
+logs/
+log/
+*.out
+*.err
+
+# Specific security logs
+holistic_scan.log
+security_scan.log
+audit.log
+audit_*.log
+
+# Prometheus
+prometheus_data/
+
+# Grafana
+grafana_data/
+
+# ==========================================
+# Temporary & Build Files
+# ==========================================
+# Temporary
+tmp/
+temp/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.*.swp
+
+# Build artifacts
+*.o
+*.a
+*.obj
+*.exe
+*.dll
+*.dylib
+*.class
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.bz2
+*.xz
+*.gz
+
+# ==========================================
+# Testing & Coverage
+# ==========================================
+# Test results
+test_results/
+test-results/
+test_output/
+.pytest_cache/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+coverage.xml
+*.cover
+
+# ==========================================
+# CI/CD
+# ==========================================
+# GitHub Actions
+.github/workflows/secrets/
+
+# CircleCI
+.circleci/local/
+
+# Jenkins
+.jenkins/
+
+# ==========================================
+# Project Specific
+# ==========================================
+# UAP specific artifacts
+DIRECTORY_TREE.txt
+scan_results/
+threat_reports/
+agent_logs/
+workspace/
+workspaces/
+
+# CTF challenges (may contain copyrighted material)
+challenges/
+challenge_files/
+
+# Training data (potentially large)
+training_data/
+models/
+*.model
+*.pkl
+*.h5
+*.pt
+*.pth
+
+# API documentation builds
+api_docs/
+api-docs/
+
+# ==========================================
+# Keep These Files
+# ==========================================
+!.env.example
+!.gitkeep
+!docker-compose.yml
+!LICENSE
+!SECURITY.md
+!VULNERABILITY_DISCLOSURE.md
+!CONTRIBUTING.md
+!CODE_OF_CONDUCT.md
